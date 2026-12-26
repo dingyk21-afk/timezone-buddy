@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🌏 Timezone Buddy</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;
+font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#243447;
+background:linear-gradient(160deg,#e3e9ff,#ffe9f3)}
+.card{width:min(520px,100%);background:rgba(255,255,255,.9);border-radius:28px;padding:28px 24px;
+box-shadow:0 20px 50px rgba(70,80,140,.2)}
+h1{margin:0 0 6px;font-size:30px;text-align:center}.sub{text-align:center;color:#5b6b7c;margin:0 0 18px}
+.city{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;margin:8px 0;
+background:#f2f5fb;border-radius:16px}.city b{font-size:17px}.city span{color:#5b6b7c;font-size:13px;display:block}
+.time{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
+.tag{font-size:12px;padding:3px 9px;border-radius:999px;background:#dff5e3;color:#23703a}
+.tag.sleep{background:#e8e8f2;color:#666}.slider{margin-top:20px;text-align:center}
+input[type=range]{width:100%;accent-color:#6a7cff}.note{font-size:13px;color:#8a97a5;text-align:center;margin:14px 0 0}
+</style></head><body>
+<main class="card">
+<h1>🌏 Timezone Buddy</h1>
+<p class="sub">跨境时区小助手 · Is it a good time to message them?</p>
+<div id="cities"></div>
+<div class="slider">
+<label>Preview another hour 预览其他时间：<b id="offsetLabel">now 现在</b></label>
+<input type="range" id="offset" min="-12" max="12" step="1" value="0">
+</div>
+<p class="note">🟢 08:00–22:00 local time is usually fine to message.<br>对方当地 8 点到 22 点，一般适合发消息。</p>
+</main>
+<script>
+const cities=[
+ ['🇨🇳 Hangzhou 杭州','Asia/Shanghai'],['🇹🇭 Bangkok 曼谷','Asia/Bangkok'],
+ ['🇰🇷 Seoul 首尔','Asia/Seoul'],['🇯🇵 Tokyo 东京','Asia/Tokyo'],
+ ['🇺🇸 Los Angeles 洛杉矶','America/Los_Angeles'],['🇺🇸 New York 纽约','America/New_York']];
+const box=document.getElementById('cities'),slider=document.getElementById('offset');
+function render(){
+ const off=+slider.value;
+ document.getElementById('offsetLabel').textContent=off===0?'now 现在':(off>0?'+':'')+off+'h';
+ const base=new Date(Date.now()+off*3600e3);
+ box.innerHTML=cities.map(([name,tz])=>{
+  const t=new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',hour12:false}).format(base);
+  const d=new Intl.DateTimeFormat('en-US',{timeZone:tz,weekday:'short',month:'short',day:'numeric'}).format(base);
+  const hour=+t.slice(0,2), awake=hour>=8&&hour<22;
+  return `<div class="city"><div><b>${name}</b><span>${d}</span></div>
+   <div><div class="time">${t}</div><span class="tag ${awake?'':'sleep'}">${awake?'🟢 awake 醒着':'🌙 probably asleep'}</span></div></div>`;
+ }).join('');
+}
+slider.addEventListener('input',render);render();setInterval(render,30000);
+</script></body></html>
